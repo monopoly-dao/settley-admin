@@ -10,7 +10,7 @@ import { handleErrors } from '@/utils/error';
 async function copyAddress(address: string) {
   try {
     await navigator.clipboard.writeText(address);
-    toast.success('Address succesfully copied!');
+    toast.success('Address successfully copied!');
   } catch (e) {
     handleErrors(e);
   }
@@ -18,103 +18,63 @@ async function copyAddress(address: string) {
 
 export const usersColumns: ColumnDef<UserResponse>[] = [
   {
-    header: 'User ID',
-    accessorKey: 'userFirebaseId',
+    header: 'Name',
+    accessorFn: (row) => `${row.firstName} ${row.lastName}`,
   },
 
   {
-    header: 'First Name',
-    accessorKey: 'firstName',
+    header: 'Email',
+    accessorKey: 'email',
   },
 
   {
-    header: 'Last Name',
-    accessorKey: 'lastName',
-  },
-
-  {
-    header: 'Username',
-    accessorKey: 'userDetails.username',
-    cell: (info) => info.getValue(),
-    accessorFn: (row) => `@${row.userDetails.username}`,
+    header: 'Role',
+    accessorFn: (row) => row.role,
+    cell: (info) => (
+      <span
+        className={`px-2 py-1 rounded-full text-xs font-medium ${
+          info.getValue() === 'ADMIN'
+            ? 'bg-purple-100 text-purple-800'
+            : 'bg-gray-100 text-gray-800'
+        }`}
+      >
+        {info.getValue() as string}
+      </span>
+    ),
   },
 
   {
     header: 'Wallet Address',
-    cell: (info) => info.getValue(),
-    accessorFn: (row) => (
-      <div
-        className='flex items-center cursor-pointer gap-5'
-        onClick={() => copyAddress(row.userDetails.walletAddress)}
-      >
-        <p>
-          {row.userDetails.walletAddress.slice(0, 8)}...
-          {row.userDetails.walletAddress.slice(-3)}
-        </p>
-        <IoCopyOutline />
-      </div>
-    ),
+    cell: (info) => {
+      const row = info.row.original;
+      const address = row.walletAddress;
+      return address ? (
+        <div
+          className='flex items-center cursor-pointer gap-5'
+          onClick={() => copyAddress(address)}
+        >
+          <p>
+            {address.slice(0, 8)}...{address.slice(-3)}
+          </p>
+          <IoCopyOutline />
+        </div>
+      ) : (
+        <span className='text-gray-400'>No wallet</span>
+      );
+    },
   },
 
-  // {
-  //   header: 'Total Investment(USD)',
-  //   cell: (info) => info.getValue(),
-  //   accessorFn: (row) => {
-  //     const holdingsAmount =
-  //       row?.holdings?.reduce((acc, curr) => acc + Number(curr.units), 0) || 0;
-  //     const listed =
-  //       row?.listings?.reduce(
-  //         (acc, curr) => acc + Number(curr.pricePerUnit) * Number(curr.units),
-  //         0
-  //       ) || 0;
-  //     const total = holdingsAmount + listed;
-  //     return (
-  //       <div>
-  //         <p>{formatAmount(total.toString())}</p>
-  //       </div>
-  //     );
-  //   },
-  // },
-
-  // {
-  //   header: 'Number of Properties Owned',
-  //   cell: (info) => info.getValue(),
-  //   accessorFn: (row) => {
-  //     const holdings = row?.holdings?.length || 0;
-  //     return (
-  //       <div>
-  //         <p>{formatAmount(holdings.toString())}</p>
-  //       </div>
-  //     );
-  //   },
-  // },
-
-  // {
-  //   header: 'Total Tokens Held',
-  //   cell: (info) => info.getValue(),
-  //   accessorFn: (row) => {
-  //     const holdingsAmount =
-  //       row?.holdings?.reduce((acc, curr) => acc + Number(curr.units), 0) || 0;
-  //     const listed =
-  //       row?.listings?.reduce(
-  //         (acc, curr) => acc + Number(curr.pricePerUnit) * Number(curr.units),
-  //         0
-  //       ) || 0;
-  //     const total = holdingsAmount + listed;
-  //     return (
-  //       <div>
-  //         <p>{formatAmount(total.toString())}</p>
-  //       </div>
-  //     );
-  //   },
-  // },
+  {
+    header: 'Wallet Status',
+    accessorKey: 'walletStatus',
+  },
 
   {
     header: 'Actions',
     cell: (info) => info.getValue(),
     accessorFn: (row) => (
       <Link
-        href={`/users/${row.userFirebaseId}`}
+        href={`/users/${row.id}`}
         className='text-[#231F20CC] p-0 !text-[14px] cursor-pointer flex items-center gap-2'
       >
         View More

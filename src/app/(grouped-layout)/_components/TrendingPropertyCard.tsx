@@ -18,7 +18,7 @@ export default function TrendingPropertyCard({
       className='w-full flex flex-col gap-5'
     >
       <Image
-        src={image}
+        src={image || '/placeholder.svg'}
         alt={caption}
         width={304}
         height={171}

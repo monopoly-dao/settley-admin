@@ -44,7 +44,7 @@ export default function Page() {
   async function copyWalletAddress() {
     try {
       await navigator.clipboard.writeText(
-        userDetails?.userDetails.walletAddress ?? ''
+        userDetails?.walletAddress ?? ''
       );
 
       toast.success('Wallet address has been copied!');
@@ -65,7 +65,7 @@ export default function Page() {
         >
           <LoadingText
             isLoading={isUserLoading}
-            value={userDetails?.userDetails.walletAddress}
+            value={userDetails?.walletAddress}
           />{' '}
           <MdContentCopy />
         </p>

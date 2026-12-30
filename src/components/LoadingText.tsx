@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import LoadingSkeleton from './LoadingSkeleton';
 
 type LoadingTextProps = {
-  value: string | number | undefined;
+  value: string | number | null | undefined;
   isLoading: boolean;
   className?: string;
   placeholder?: string;

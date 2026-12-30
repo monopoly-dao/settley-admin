@@ -1,6 +1,6 @@
 'use client';
 
-import { LucideIcon } from 'lucide-react';
+import { LucideIcon, Send } from 'lucide-react';
 import { IconType } from 'react-icons';
 import { FaUserCircle } from 'react-icons/fa';
 import { IoWalletOutline } from 'react-icons/io5';
@@ -43,7 +43,14 @@ const sideBarLinks: SidebarLinksType[] = [
     icon: IoWalletOutline,
     title: 'Properties',
     href: '/properties',
-    available: false,
+    available: true,
+  },
+  {
+    id: 8,
+    icon: PiNotepadBold,
+    title: 'Submissions',
+    href: '/submissions',
+    available: true,
   },
   // {
   //   id: 3,
@@ -85,6 +92,13 @@ const sideBarLinks: SidebarLinksType[] = [
     icon: PiNotepadBold,
     title: 'Articles',
     href: '/articles',
+    available: true,
+  },
+  {
+    id: 9,
+    icon: Send,
+    title: 'Sell Orders',
+    href: '/sell-orders',
     available: true,
   },
 ];

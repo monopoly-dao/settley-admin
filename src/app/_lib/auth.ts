@@ -1,12 +1,11 @@
 import axios, { AxiosError } from 'axios';
-import { getServerSession, NextAuthOptions, Session, User } from 'next-auth';
+import { NextAuthOptions, User } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import GoogleProvider from 'next-auth/providers/google';
-import TwitterProvider from 'next-auth/providers/twitter';
 import 'firebase/firestore';
 
 import { INetworkSuccessResponse } from '../../@types/appTypes';
-import { AUTH_BASE_URL, BASE_URL } from '../../api';
+import { BASE_URL } from '../../api';
 import { AuthEndpoints } from '../../api/auth/authApiConstants';
 import logger from '../../utils/logger';
 
@@ -33,17 +32,14 @@ export const authOptions: NextAuthOptions = {
             password: credentials?.password as string,
           };
           const user = await axios.post<INetworkSuccessResponse<User>>(
-            `${AUTH_BASE_URL}${AuthEndpoints.Login}`,
+            `${BASE_URL}${AuthEndpoints.Login}`,
             data
           );
 
-          await axios.get(`${BASE_URL}/admin/authorize`, {
-            headers: {
-              firebaseID: user.data.data.userFirebaseId,
-              authorization: `Bearer ${user.data.data.token}`,
-            },
-          });
-
+          // v2: no /admin/authorize call — the RolesGuard on each admin
+          // endpoint verifies the Bearer token + firebaseid header.
+          // We just return the token payload for the JWT callback.
+          console.log(user.data.data);
           return user.data.data;
         } catch (error) {
           if (error instanceof AxiosError) {
@@ -78,11 +74,8 @@ export const authOptions: NextAuthOptions = {
       },
     }),
 
-    TwitterProvider({
-      clientId: process.env.TWITTER_CLIENT_ID as string,
-      clientSecret: process.env.TWITTER_CLIENT_SECRET as string,
-      version: '2.0', // opt-in to Twitter OAuth 2.0
-    }),
+    // TODO: Twitter provider removed — v2 backend no longer has
+    // /profile/connect-twitter endpoint. Re-add if Twitter OAuth is needed.
   ],
 
   pages: {
@@ -105,49 +98,16 @@ export const authOptions: NextAuthOptions = {
         return updatedToken;
       }
 
-      if (account?.provider === 'twitter' && profile) {
-        if (
-          'data' in profile &&
-          typeof profile.data === 'object' &&
-          profile.data &&
-          'username' in profile.data &&
-          typeof profile.data.username === 'string'
-        ) {
-          const credentialsSession = (await getServerSession(
-            authOptions
-          )) as Session;
-          const newToken = {
-            data: {
-              token: credentialsSession.token,
-              email: credentialsSession.email,
-              userFirebaseId: credentialsSession.userFirebaseId,
-            },
-          };
-
-          await axios.post(
-            `${BASE_URL}/profile/connect-twitter/${newToken.data.userFirebaseId}`,
+      // Google sign-in: exchange email for Firebase token via v2 backend
+      if (!('userFirebaseId' in (token.data || {}))) {
+        try {
+          const r = await axios.post(
+            `${BASE_URL}${AuthEndpoints.GoogleSignin}`,
             {
-              twitterUsername: profile.data.username,
-            },
-            {
-              headers: {
-                Authorization: `Bearer ${newToken.data.token}`,
-              },
+              email: token.email,
             }
           );
-          return newToken;
-        }
-      }
-
-      user && (token.data = user);
-
-      // google sign in handler
-      if (!('userFirebaseId' in token.data)) {
-        try {
-          const r = await axios.post(`${AUTH_BASE_URL}/google-signin`, {
-            email: token.email,
-          });
-          const result = r.data as {
+          const result = r.data.data as {
             token: string;
             userFirebaseId: string;
             email: string;
@@ -158,6 +118,8 @@ export const authOptions: NextAuthOptions = {
           return token;
         }
       }
+
+      user && (token.data = user);
 
       return token;
     },

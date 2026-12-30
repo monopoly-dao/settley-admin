@@ -5,6 +5,7 @@ import Link from 'next/link';
 
 import WishlistButton from './WishlistButton';
 import { Property } from '../api/properties/propertiesApiTypes';
+import { getFirstPhotoUrl } from '@/utils/utils';
 
 type PropertyCardProps = {
   property: Property;
@@ -15,15 +16,13 @@ export default function PropertyCard({
   property,
   wishlist,
 }: PropertyCardProps) {
-  const { propertyDetails } = property;
-
   return (
     <div className='w-full border border-gray-300 rounded-[12px] bg-white'>
       <Image
-        src={propertyDetails.photos[0].url}
+        src={getFirstPhotoUrl(property.photos)}
         width={200}
         height={200}
-        alt={propertyDetails.name}
+        alt={property.name}
         quality={100}
         loading='lazy'
         className='w-full h-[250px] object-cover'
@@ -31,22 +30,22 @@ export default function PropertyCard({
       <div className='p-3 flex flex-col gap-2'>
         <div className='flex items-center justify-between'>
           <Link
-            href={`/property/${property._id}`}
+            href={`/property/${property.id}`}
             className='text-xl font-bold'
           >
-            {propertyDetails.name}
+            {property.name}
           </Link>
           <WishlistButton
-            propertyId={property._id}
-            isFavourite={wishlist?.includes(property._id) ?? false}
-            propertyName={propertyDetails.name}
+            propertyId={property.id}
+            isFavourite={wishlist?.includes(property.id) ?? false}
+            propertyName={property.name}
           />
         </div>
-        <p className='line-clamp-2'>{propertyDetails.description}...</p>
+        <p className='line-clamp-2'>{property.description}...</p>
         <div className='text-xs flex flex-col gap-1'>
-          <p>{propertyDetails.streetAddress}</p>
-          <p>{propertyDetails.stateOrProvince}</p>
-          <p>{propertyDetails.country}</p>
+          <p>{property.streetAddress}</p>
+          <p>{property.stateOrProvince}</p>
+          <p>{property.country}</p>
         </div>
       </div>
     </div>

@@ -19,7 +19,7 @@ export default function ListingImage({ src, alt }: Props) {
         <LoadingSkeleton containerClassName={cn('w-full h-full')} />
       )} */}
       <Image
-        src={src}
+        src={src || '/placeholder.svg'}
         alt={alt}
         width={200}
         height={200}

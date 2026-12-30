@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, Copy, User, Wallet } from 'lucide-react';
+import { ArrowLeft, Copy, ShieldCheck, ShieldX, User, Wallet } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
@@ -8,8 +8,15 @@ import toast from 'react-hot-toast';
 import { cn } from '@/lib/utils';
 
 import { DataTable, ErrorPlaceholder } from '@/components/ui';
+import Button from '@/components/buttons/Button';
 
-import { useGetUserQuery } from '@/api/users/users-action.server';
+import {
+  useGetUserQuery,
+  useMintUsdcMutation,
+  useGetEligibilityQuery,
+  useGrantEligibilityMutation,
+  useRevokeEligibilityMutation,
+} from '@/api/users/users-action.server';
 import { handleErrors } from '@/utils/error';
 
 import {
@@ -27,6 +34,22 @@ export default function Page() {
   const { userId } = useParams<{ userId: string }>();
   const router = useRouter();
   const [view, setView] = useState('Overview');
+  const [mintAmount, setMintAmount] = useState('10000');
+  const [mintUsdc, { isLoading: isMinting }] = useMintUsdcMutation();
+  const [grantEligibility, { isLoading: isGranting }] =
+    useGrantEligibilityMutation();
+  const [revokeEligibility, { isLoading: isRevoking }] =
+    useRevokeEligibilityMutation();
+
+  const {
+    data: eligRes,
+    isLoading: eligibilityLoading,
+    refetch: refetchEligibility,
+  } = useGetEligibilityQuery(
+    { userId },
+    { skip: !userId },
+  );
+  const isEligible = eligRes?.data?.eligible ?? false;
 
   const {
     data: res,
@@ -46,19 +69,49 @@ export default function Page() {
 
   const totalValue =
     user?.holdings.reduce((sum, holding) => {
-      return sum + parseFloat(holding.units);
+      return sum + parseFloat(holding.units || '0');
     }, 0) || 0;
 
   const holdings = user?.holdings || [];
-  //   const listings = user?.listings || [];
-  const transactions = user?.transactions || [];
+  const transactions: any[] = [];
 
   async function copyAddress() {
     try {
-      await navigator.clipboard.writeText(
-        user?.userDetails.walletAddress || ''
-      );
-      toast.success('Address succesfully copied!');
+      await navigator.clipboard.writeText(user?.walletAddress || '');
+      toast.success('Address successfully copied!');
+    } catch (e) {
+      handleErrors(e);
+    }
+  }
+
+  async function handleMintUsdc() {
+    if (!user?.walletAddress) return;
+    try {
+      await mintUsdc({ userId, amount: mintAmount }).unwrap();
+      toast.success(`Minted ${mintAmount} USDC to ${truncateAddress(user.walletAddress)}`);
+      await refetch();
+    } catch (e) {
+      handleErrors(e);
+    }
+  }
+
+  async function handleGrantEligibility() {
+    if (!user?.walletAddress) return;
+    try {
+      await grantEligibility({ userId }).unwrap();
+      toast.success(`Eligibility NFT granted to ${truncateAddress(user.walletAddress)}`);
+      refetchEligibility();
+    } catch (e) {
+      handleErrors(e);
+    }
+  }
+
+  async function handleRevokeEligibility() {
+    if (!user?.walletAddress) return;
+    try {
+      await revokeEligibility({ userId }).unwrap();
+      toast.success(`Eligibility NFT revoked from ${truncateAddress(user.walletAddress)}`);
+      refetchEligibility();
     } catch (e) {
       handleErrors(e);
     }
@@ -90,7 +143,8 @@ export default function Page() {
               {user?.firstName} {user?.lastName}
             </h1>
             <div className='flex items-center gap-2 text-sm mt-1 text-gray-500'>
-              <span>ID: {user?.userFirebaseId}</span>
+              <span>ID: {user?.id}</span>
+              <span>• Firebase ID: {user?.firebaseId}</span>
             </div>
           </div>
         </div>
@@ -115,21 +169,25 @@ export default function Page() {
             <div className='shadow-sm p-6 border flex flex-col gap-6 rounded-xl'>
               <div className='flex items-center gap-2'>
                 <User className='text-gray-500 text-sm' />
-                <p>Identity & Location</p>
+                <p>Identity & Wallet</p>
               </div>
 
               <div className='grid grid-cols-2 gap-4 text-sm'>
                 <div>
+                  <p className='text-gray-500'>Email</p>
+                  <p className='font-medium'>{user?.email}</p>
+                </div>
+                <div>
                   <p className='text-gray-500'>Username</p>
-                  <p className='font-medium'>@{user?.userDetails.username}</p>
+                  <p className='font-medium'>@{user?.username || ''}</p>
                 </div>
                 <div>
-                  <p className='text-gray-500'>Phone</p>
-                  <p className='font-medium'>{user?.userDetails.phone}</p>
+                  <p className='text-gray-500'>Role</p>
+                  <p className='font-medium'>{user?.role}</p>
                 </div>
                 <div>
-                  <p className='text-gray-500'>Twitter</p>
-                  <p className='font-medium'>{user?.userDetails.twitter}</p>
+                  <p className='text-gray-500'>Status</p>
+                  <p className='font-medium'>{user?.status}</p>
                 </div>
               </div>
             </div>
@@ -137,30 +195,128 @@ export default function Page() {
             <div className='shadow-sm p-6 border flex flex-col gap-6 rounded-xl'>
               <div className='flex items-center gap-2'>
                 <Wallet className='text-gray-500 text-sm' />
-                <p>Financial Overview</p>
+                <p>Wallet Information</p>
               </div>
 
               <div className='space-y-4'>
                 <div>
-                  <p className='text-sm text-gray-500 mb-1'>Connected Wallet</p>
+                  <p className='text-sm text-gray-500 mb-1'>
+                    Wallet Address
+                  </p>
                   <div className='flex items-center justify-between rounded-md bg-gray-200 font-mono border p-2'>
-                    {truncateAddress(user?.userDetails.walletAddress || '')}
+                    {truncateAddress(user?.walletAddress || '')}
                     <button onClick={copyAddress}>
                       <Copy className='w-4 h-4' />
                     </button>
                   </div>
                 </div>
+
+                <div>
+                  <p className='text-sm text-gray-500'>
+                    Smart Account ID
+                  </p>
+                  <p className='font-medium'>{user?.smartAccountId || 'N/A'}</p>
+                </div>
+
+                <div>
+                  <p className='text-sm text-gray-500'>
+                    Wallet Status
+                  </p>
+                  <p className='font-medium'>{user?.walletStatus}</p>
+                </div>
               </div>
 
-              <div className='grid grid-cols-2 gap-4'>
+              {user?.walletAddress && (
+                <div className='pt-4 border-t'>
+                  <label className='text-sm text-gray-500 mb-2 block'>
+                    Mint Test USDC
+                  </label>
+                  <div className='flex items-end gap-3'>
+                    <input
+                      type='number'
+                      min='1'
+                      step='1'
+                      value={mintAmount}
+                      onChange={(e) => setMintAmount(e.target.value)}
+                      disabled={isMinting}
+                      className='flex-1 px-3 py-2 text-sm border rounded-md focus:outline-none focus:ring-2 focus:ring-navy'
+                      placeholder='Amount in USDC'
+                    />
+                    <Button
+                      variant='primary'
+                      size='sm'
+                      isLoading={isMinting}
+                      disabled={!mintAmount || isMinting}
+                      onClick={handleMintUsdc}
+                    >
+                      Mint
+                    </Button>
+                  </div>
+                  <p className='text-xs text-gray-400 mt-1'>
+                    6 decimals — 1 USDC = 1,000,000 units
+                  </p>
+                </div>
+              )}
+
+              {user?.walletAddress && (
+                <div className='pt-4 border-t'>
+                  <div className='flex items-center justify-between'>
+                    <label className='text-sm text-gray-500 mb-2 block'>
+                      Eligibility NFT
+                    </label>
+                    {eligibilityLoading ? (
+                      <span className='text-xs text-gray-400'>Loading…</span>
+                    ) : isEligible ? (
+                      <span className='text-xs text-green-600 font-medium'>Active</span>
+                    ) : (
+                      <span className='text-xs text-gray-400'>None</span>
+                    )}
+                  </div>
+                  <div className='flex items-end gap-3'>
+                    <Button
+                      variant={isEligible ? 'outline' : 'primary'}
+                      size='sm'
+                      isLoading={isGranting}
+                      disabled={isGranting || isRevoking || isEligible}
+                      onClick={handleGrantEligibility}
+                    >
+                      <ShieldCheck className='w-4 h-4 mr-2' />
+                      Grant
+                    </Button>
+                    <Button
+                      variant='outline'
+                      size='sm'
+                      isLoading={isRevoking}
+                      disabled={isGranting || isRevoking || !isEligible}
+                      onClick={handleRevokeEligibility}
+                    >
+                      <ShieldX className='w-4 h-4 mr-2' />
+                      Revoke
+                    </Button>
+                  </div>
+                  <p className='text-xs text-gray-400 mt-1'>
+                    Eligibility NFT is required to buy and transfer property
+                    tokens. The NFT is soulbound and cannot be transferred.
+                  </p>
+                </div>
+              )}
+              </div>
+
+            <div className='shadow-sm p-6 border flex flex-col gap-6 rounded-xl'>
+              <div className='flex items-center gap-2'>
+                <User className='text-gray-500 text-sm' />
+                <p>Financial Overview</p>
+              </div>
+
+              <div className='space-y-4'>
                 <div>
                   <p className='text-sm text-gray-500'>Total Invested</p>
                   <p className='text-2xl font-bold'>${totalValue}</p>
                 </div>
                 <div>
-                  <p className='text-sm text-gray-500'>Properties</p>
+                  <p className='text-sm text-gray-500'>Properties Held</p>
                   <p className='text-2xl font-bold'>
-                    {user?.holdings?.length || 0}
+                    {holdings.length || 0}
                   </p>
                 </div>
               </div>
@@ -190,7 +346,6 @@ export default function Page() {
                 isError={isError}
                 isFetching={isFetching}
                 refetch={refetch}
-                // errorMessage={AppError.getServerErrorMessage(error)}
               />
             </div>
           </>
@@ -218,7 +373,6 @@ export default function Page() {
                 isError={isError}
                 isFetching={isFetching}
                 refetch={refetch}
-                // errorMessage={AppError.getServerErrorMessage(error)}
               />
             </div>
           </>

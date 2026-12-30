@@ -1,29 +1,67 @@
-import { INetworkSuccessResponse } from '@/@types/appTypes';
-import { POST_METHOD } from '@/constants/appConstants';
-
-import { MarketplaceEndpoints } from './marketplaceApiConstants';
+import { MarketplaceEndpoints } from './marketplace-constants';
 import { globalApi } from '..';
+import { INetworkSuccessResponse } from '../../@types/appTypes';
+import { GET_METHOD } from '../../constants/appConstants';
 
 const marketplaceApi = globalApi.injectEndpoints({
   overrideExisting: true,
   endpoints: (build) => ({
+    getOrderbook: build.query<
+      INetworkSuccessResponse<any>,
+      { assetToken: string }
+    >({
+      query: ({ assetToken }) => ({
+        url: MarketplaceEndpoints.Get_Orderbook.replace(
+          ':assetToken',
+          assetToken,
+        ),
+        method: GET_METHOD,
+      }),
+      providesTags: ['Marketplace'],
+    }),
+
+    getTrades: build.query<
+      INetworkSuccessResponse<any[]>,
+      { assetToken: string }
+    >({
+      query: ({ assetToken }) => ({
+        url: MarketplaceEndpoints.Get_Trades.replace(':assetToken', assetToken),
+        method: GET_METHOD,
+      }),
+      providesTags: ['Marketplace'],
+    }),
+
+    getPrice: build.query<
+      INetworkSuccessResponse<any>,
+      { assetToken: string }
+    >({
+      query: ({ assetToken }) => ({
+        url: MarketplaceEndpoints.Get_Price.replace(
+          ':assetToken',
+          assetToken,
+        ),
+        method: GET_METHOD,
+      }),
+      providesTags: ['Marketplace'],
+    }),
+
     enterPosition: build.mutation<
-      INetworkSuccessResponse<void>,
+      INetworkSuccessResponse<any>,
       { userFirebaseId: string; propertyId: string; units: number }
     >({
-      query: (payload) => ({
-        url: MarketplaceEndpoints.enterPosition,
-        method: POST_METHOD,
-        data: payload,
+      query: ({ userFirebaseId, propertyId, units }) => ({
+        url: MarketplaceEndpoints.Enter_Position,
+        method: 'POST',
+        body: { userFirebaseId, propertyId, units },
       }),
-      invalidatesTags: (_r, _e, arg) => [
-        { type: 'Properties', id: arg.propertyId },
-        'WalletStats',
-        'Transactions',
-        'Holdings',
-      ],
+      invalidatesTags: ['Marketplace'],
     }),
   }),
 });
 
-export const { useEnterPositionMutation } = marketplaceApi;
+export const {
+  useGetOrderbookQuery,
+  useGetTradesQuery,
+  useGetPriceQuery,
+  useEnterPositionMutation,
+} = marketplaceApi;

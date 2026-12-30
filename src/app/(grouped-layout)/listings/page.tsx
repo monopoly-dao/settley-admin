@@ -44,11 +44,11 @@ export default function Page() {
   });
   const properties = propertiesResponse?.data;
 
-  const { data: wishlistResponse } = useGetWishlistQuery(userFirebaseId ?? '', {
+  const { data: wishlistResponse } = useGetWishlistQuery(undefined, {
     skip: !isLoggedIn,
   });
-  const wishlist = wishlistResponse?.data?.wishlist;
-  const wishlistPropertyIds = wishlist?.map((item) => item._id);
+  const wishlist = wishlistResponse?.data;
+  const wishlistPropertyIds = wishlist?.map((item) => item.property.id);
 
   const listingsSchema = {
     '@context': 'https://schema.org',
@@ -75,9 +75,9 @@ export default function Page() {
         position: index + 1,
         item: {
           '@type': 'RealEstateListing', // Or Property if RealEstateListing isn't appropriate
-          name: property.propertyDetails.name,
-          description: property.propertyDetails.description,
-          url: `${siteConfig.url}/listings/${property._id}`, // Assuming you have individual property pages
+          name: property.name,
+          description: property.description,
+          url: `${siteConfig.url}/listings/${property.id}`, // Assuming you have individual property pages
           // Add more property details here
         },
       })),
@@ -112,7 +112,7 @@ export default function Page() {
             />
             {properties?.map((property) => (
               <ListingCard
-                key={property._id}
+                key={property.id}
                 property={property}
                 wishlist={wishlistPropertyIds}
               />

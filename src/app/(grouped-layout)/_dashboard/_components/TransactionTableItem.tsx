@@ -31,7 +31,7 @@ export default function TransactionTableItem({ transaction }: Props) {
         </div>
       </td>
       <td className={cn([tableClass])}>
-        ${transaction.property?.propertyDetails.symbol}
+        ${transaction.property?.symbol}
       </td>
       <td className={cn([tableClass])}>
         <p className='min-w-24'>
@@ -39,10 +39,10 @@ export default function TransactionTableItem({ transaction }: Props) {
         </p>
       </td>
       <td className={cn([tableClass])}>
-        ${formatAmount(transaction.amount.$numberDecimal)}
+        ${formatAmount(transaction.amount)}
       </td>
       <td className={cn([tableClass])}>
-        {formatAmount(transaction.amount.$numberDecimal)}
+        {formatAmount(transaction.amount)}
       </td>
       <td className={cn([tableClass])}>
         <div className='w-fit font-general-sans font-medium py-1 px-[6px] text-[#16A34A] bg-[#DCFCE7] rounded-[4px] text-[10px]'>

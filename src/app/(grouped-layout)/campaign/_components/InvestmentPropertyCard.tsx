@@ -27,7 +27,7 @@ export default function InvestmentPropertyCard({
 
   function handleRouting() {
     if (!link) return;
-    router.push(`/listing/${property._id}`);
+    router.push(`/listing/${property.id}`);
   }
 
   return (
@@ -95,11 +95,11 @@ export default function InvestmentPropertyCard({
         slidesToSlide={1}
         swipeable
       >
-        {property.propertyDetails.photos.map((photo) => (
+        {(property.photos || []).map((photo) => (
           <Image
             key={photo.url}
             src={photo.url}
-            alt={property.propertyDetails.name || ''}
+            alt={property.name || ''}
             width={320}
             height={400}
             className='w-full h-[258px] md:h-[296px] object-cover rounded-[20px]'
@@ -114,23 +114,23 @@ export default function InvestmentPropertyCard({
             Added on 06/12/2024 by Rothmore Property
           </p>
           <p className='font-roboto font-medium text-[26px] truncate'>
-            {property.propertyDetails.name}
+            {property.name}
           </p>
           <div className='flex items-center gap-5 text-[#000000B2]'>
             <div className='flex items-center gap-[5px]'>
               <TbBed className='text-2xl' />
               <p className='font-roboto text-sm'>
-                {property.propertyDetails.bed}
+                {property.beds}
               </p>
             </div>
             <div className='flex items-center gap-[5px]'>
               <TbBath className='text-2xl' />
               <p className='font-roboto text-sm'>
-                {property.propertyDetails.bath}
+                {property.baths}
               </p>
             </div>
             <p className='font-roboto text-sm'>
-              {formatAmount(property.propertyDetails.squareFt)} sqft
+              {formatAmount(property.squareFt?.toString())} sqft
             </p>
           </div>
         </div>
@@ -143,7 +143,7 @@ export default function InvestmentPropertyCard({
           <div className='flex flex-col gap-[5px]'>
             <p className='font-roboto text-[10px] text-[#1F1B20B2]'>Price</p>
             <p className='font-roboto font-medium text-lg'>
-              ${formatAmount(property.propertyDetails.units)}
+              ${formatAmount(property.totalUnits)}
             </p>
           </div>
         </div>

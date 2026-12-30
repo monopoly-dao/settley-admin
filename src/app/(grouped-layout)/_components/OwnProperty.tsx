@@ -86,7 +86,7 @@ export default function InvestmentVision() {
                 />
               ))}
           {properties?.map((property) => (
-            <InvestmentPropertyCard key={property._id} property={property} />
+            <InvestmentPropertyCard key={property.id} property={property} />
           ))}
         </div>
 

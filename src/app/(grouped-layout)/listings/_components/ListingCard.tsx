@@ -5,7 +5,7 @@ import RatePercentageIndicator from '@/components/PercentageIndicator';
 import WishlistButton from '@/components/WishlistButton';
 
 import { Property } from '@/api/properties/propertiesApiTypes';
-import { formatAmount } from '@/utils/utils';
+import { formatAmount, getFirstPhotoUrl } from '@/utils/utils';
 
 type Props = {
   property: Property;
@@ -14,18 +14,15 @@ type Props = {
 
 export default function ListingCard({ property, wishlist }: Props) {
   const {
-    propertyDetails: {
-      name,
-      symbol,
-      stateOrProvince,
-      country,
-      bed,
-      bath,
-      squareFt,
-      unitsLeft,
-      units,
-      photos,
-    },
+    name,
+    symbol,
+    stateOrProvince,
+    country,
+    beds,
+    baths,
+    squareFt,
+    unitsAvailable: unitsLeft,
+    totalUnits: units,
   } = property;
 
   const generateRandomNumbers = (): number => {
@@ -36,14 +33,14 @@ export default function ListingCard({ property, wishlist }: Props) {
     <div className='w-full min-h-[426px] relative bg-white shadow-2xl'>
       <div onClick={(e) => e.stopPropagation()}>
         <WishlistButton
-          propertyId={property._id}
-          propertyName={property?.propertyDetails.name ?? ''}
-          isFavourite={wishlist?.includes(property._id) ?? false}
+          propertyId={property.id}
+          propertyName={property?.name ?? ''}
+          isFavourite={wishlist?.includes(property.id) ?? false}
         />
       </div>
-      <Link href={`/listing/${property._id}`}>
+      <Link href={`/listing/${property.id}`}>
         <Image
-          src={photos[0].url}
+          src={getFirstPhotoUrl(property.photos)}
           alt={name}
           width={300}
           height={220}
@@ -66,15 +63,15 @@ export default function ListingCard({ property, wishlist }: Props) {
             <div className='flex items-center gap-4 text-sm text-navy'>
               <div className='flex items-center gap-1'>
                 {/* <BiBed /> */}
-                <p>{bed} Beds</p>
+                <p>{beds} Beds</p>
               </div>
               <div className='flex items-center gap-1'>
                 {/* <BiBath />  */}
-                <p>{bath} Bath</p>
+                <p>{baths} Bath</p>
               </div>
               <div className='flex items-center gap-1'>
                 {/* <BiBath />  */}
-                <p>{formatAmount(squareFt)} sqft</p>
+                <p>{formatAmount(squareFt?.toString() || undefined)} sqft</p>
               </div>
             </div>
           </div>

@@ -8,7 +8,7 @@ import toast from 'react-hot-toast';
 
 import { INetworkSuccessResponse } from '@/@types/appTypes';
 
-import { ProfileEndpoints } from './profile/profileApiConstants';
+import { AuthEndpoints } from './auth/authApiConstants';
 import {
   AUTH_API_REDUCER_PATH,
   AXIOS_TIMEOUT_MSG,
@@ -16,12 +16,8 @@ import {
   GLOBAL_API_REDUCER_PATH,
 } from '../constants/appConstants';
 
-// TODO: convert hardcoded base urls to env;
-export const AUTH_BASE_URL = 'https://settley-auth.fly.dev';
-export const BASE_URL = 'https://settley.fly.dev';
-// 'http://localhost:8000';
-// 'https://settley.fly.dev';
-// https://settley-auth.fly.dev
+export const BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000';
 
 // initialize an empty api service that we'll inject endpoints into later as needed
 axios.defaults.timeout = AXIOS_TIMEOUT_TIME;
@@ -37,6 +33,7 @@ const axiosBaseQuery =
       url: string;
       method: AxiosRequestConfig['method'];
       data?: AxiosRequestConfig['data'];
+      body?: AxiosRequestConfig['data'];
       params?: AxiosRequestConfig['params'];
     },
     unknown,
@@ -44,7 +41,7 @@ const axiosBaseQuery =
   > =>
   async (args, _api, _extraOptions) => {
     let session: Session | null = null;
-    const { url, method, data, params } = args;
+    const { url, method, data, body, params } = args;
 
     try {
       session = await getSession();
@@ -55,12 +52,12 @@ const axiosBaseQuery =
       const result = await axios({
         url: url,
         method,
-        data,
+        data: data ?? body,
         params,
         baseURL: baseUrl,
         headers: {
           Authorization: `Bearer ${token}`,
-          firebaseid: session?.userFirebaseId,
+          // firebaseid: session?.userFirebaseId,
         },
         timeout: AXIOS_TIMEOUT_TIME,
         timeoutErrorMessage: AXIOS_TIMEOUT_MSG,
@@ -69,6 +66,18 @@ const axiosBaseQuery =
       return { data: result?.data ? result.data : null };
     } catch (axiosError) {
       const err = axiosError as AxiosError;
+
+      if (
+        err?.response?.data &&
+        typeof err.response.data === 'object' &&
+        err.response.data &&
+        'statusCode' in err.response.data &&
+        typeof err.response.data.statusCode === 'number' &&
+        err?.response?.data?.statusCode === 401
+      ) {
+        toast.error('Session expired. Please login again');
+        signOut();
+      }
 
       if (
         err?.response?.data &&
@@ -84,8 +93,9 @@ const axiosBaseQuery =
 
       return {
         error: {
-          status: err.response?.status,
+          status: (err as any).response?.data.statusCode,
           data: err.response?.data || err.message,
+          message: (err as any).response?.data?.message || '',
         },
       };
     }
@@ -110,12 +120,17 @@ export const globalApi = createApi({
     'Dashboard',
     'Articles',
     'Applications',
+    'Submissions',
+    'Organizations',
+    'Vaults',
+    'Marketplace',
+    'SellOrders',
   ],
 });
 
 export const authApi = createApi({
   baseQuery: axiosBaseQuery({
-    baseUrl: AUTH_BASE_URL as string,
+    baseUrl: BASE_URL as string,
   }),
   reducerPath: AUTH_API_REDUCER_PATH,
   endpoints: (build) => ({
@@ -124,10 +139,7 @@ export const authApi = createApi({
       { email: string }
     >({
       query: ({ email }) => ({
-        url: ProfileEndpoints.Get_Profile_Details.replace(
-          ':query',
-          'count'
-        ).replace(':email', email),
+        url: AuthEndpoints.Get_User_Emails_Count.replace(':email', email),
         method: 'GET',
       }),
       providesTags: ['UserEmails'],
@@ -135,10 +147,7 @@ export const authApi = createApi({
 
     getUserEmails: build.query<BlobPart, { email: string }>({
       query: ({ email }) => ({
-        url: ProfileEndpoints.Get_Profile_Details.replace(
-          ':query',
-          'csv'
-        ).replace(':email', email),
+        url: AuthEndpoints.Get_User_Emails_Csv.replace(':email', email),
         method: 'GET',
       }),
     }),

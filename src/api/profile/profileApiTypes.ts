@@ -1,20 +1,19 @@
-import { Property } from '../properties/propertiesApiTypes';
-
 export type UserDetailsResponse = {
-  userFirebaseId: string;
+  id: string;
+  firebaseId: string;
+  email: string;
   firstName: string;
   lastName: string;
-  userDetails: {
-    _id: string;
-    address: string;
-    phone: string;
-    username: string;
-    // email: string;
-    // preferredCurrency: string;
-    twitter?: string;
-    walletAddress: string;
-    status: 'incomplete';
-  };
+  role: string;
+  phone: string | null;
+  username: string | null;
+  profileImage: string | null;
+  walletAddress: string | null;
+  walletStatus: 'PENDING_SIGNER' | 'ASSIGNED' | 'DEPLOYED' | 'FAILED';
+  smartAccountId: string | null;
+  signerAddress: string | null;
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type WalletStatsResponse = {
@@ -24,18 +23,25 @@ export type WalletStatsResponse = {
 };
 
 export type UserAssetsResponse = {
-  property: Property;
+  property: {
+    id: string;
+    name: string;
+    symbol: string;
+    contractAddress: string | null;
+  };
   units: string;
-  _id: string;
+  id: string;
 };
 
 export type TransactionResponse = {
-  _id: string;
+  id: string;
   userFirebaseId: string;
-  amount: {
-    $numberDecimal: string;
+  amount: string;
+  property: {
+    id: string;
+    name: string;
+    symbol: string;
   };
-  property: Property;
   type: 'bought' | 'sold';
   txHash: string;
   created_at: string;

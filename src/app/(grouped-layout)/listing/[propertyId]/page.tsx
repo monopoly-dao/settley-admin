@@ -14,7 +14,6 @@ import Tooltip from '@/components/Tooltip';
 
 import { useGetPropertyQuery } from '@/api/properties';
 import authenticatedFuncWrapper from '@/utils/authenticatedFuncWrapper';
-import { handleErrors } from '@/utils/error';
 import { formatAmount } from '@/utils/utils';
 
 import BuyPropertyModal from '../_components/BuyPropertyModal';
@@ -25,7 +24,7 @@ export default function Page() {
   const { propertyId } = useParams();
   const {
     data: res,
-    error,
+    isError,
     isLoading,
   } = useGetPropertyQuery(propertyId as string);
 
@@ -35,7 +34,39 @@ export default function Page() {
 
   const property = res?.data;
 
-  if (error) handleErrors(error);
+  if (isError)
+    return (
+      <div className='mt-8 sm:mb-32 px-[5%] sm:px-[7%]'>
+        <Link href='/listings' className='text-sm font-n-montreal'>
+          Back to search results
+        </Link>
+        <div className='mt-16 text-center'>
+          <h2 className='text-2xl font-medium text-[#1C1917] mb-4'>Property not found</h2>
+          <p className='text-[#57534E] mb-6'>
+            The property you're looking for doesn't exist or may have been removed.
+          </p>
+          <Link
+            href='/listings'
+            className='inline-block px-6 py-3 bg-navy text-white rounded-full font-medium hover:bg-navy/90 transition-colors'
+          >
+            Browse all properties
+          </Link>
+        </div>
+      </div>
+    );
+
+  if (isLoading || !property) {
+    return (
+      <div className='mt-8 sm:mb-32 px-[5%] sm:px-[7%]'>
+        <Link href='/listings' className='text-sm font-n-montreal'>
+          Back to search results
+        </Link>
+        <div className='mt-16 text-center'>
+          <p className='text-[#57534E]'>Loading property...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -46,26 +77,26 @@ export default function Page() {
         <div className='grid mt-8 grid-cols-3 grid-rows-3 gap-4 h-[500px] sm:h-[800px]'>
           <div className='col-span-3 row-span-2'>
             <ListingImage
-              src={property?.propertyDetails.photos[0].url ?? ''}
-              alt={property?.propertyDetails.name ?? ''}
+              src={property?.photos?.[0]?.url ?? '/placeholder.svg'}
+              alt={property?.name ?? ''}
             />
           </div>
           <div className='col-span-1 row-span-1'>
             <ListingImage
-              src={property?.propertyDetails.photos[1].url ?? ''}
-              alt={property?.propertyDetails.name ?? ''}
+              src={property?.photos?.[1]?.url ?? '/placeholder.svg'}
+              alt={property?.name ?? ''}
             />
           </div>
           <div className='col-span-1 row-span-1'>
             <ListingImage
-              src={property?.propertyDetails.photos[2].url ?? ''}
-              alt={property?.propertyDetails.name ?? ''}
+              src={property?.photos?.[2]?.url ?? '/placeholder.svg'}
+              alt={property?.name ?? ''}
             />
           </div>
           <div className='col-span-1 row-span-1'>
             <ListingImage
-              src={property?.propertyDetails.photos[3].url ?? ''}
-              alt={property?.propertyDetails.name ?? ''}
+              src={property?.photos?.[3]?.url ?? '/placeholder.svg'}
+              alt={property?.name ?? ''}
             />
           </div>
         </div>
@@ -76,7 +107,7 @@ export default function Page() {
               <p className='text-3xl font-medium'>
                 <LoadingText
                   isLoading={isLoading}
-                  value={property?.propertyDetails.name}
+                  value={property?.name}
                 />
               </p>
               <div className='flex items-center gap-4 mt-2 text-navy'>
@@ -85,7 +116,7 @@ export default function Page() {
                     <LoadingText
                       isLoading={isLoading}
                       className='w-10'
-                      value={property?.propertyDetails.bed}
+                      value={property?.beds?.toString() || '0'}
                     />{' '}
                     Beds
                   </p>
@@ -95,7 +126,7 @@ export default function Page() {
                     <LoadingText
                       isLoading={isLoading}
                       className='w-10'
-                      value={property?.propertyDetails.bath}
+                      value={property?.baths?.toString() || '0'}
                     />{' '}
                     Baths
                   </p>
@@ -105,7 +136,7 @@ export default function Page() {
                     <LoadingText
                       isLoading={isLoading}
                       className='w-10'
-                      value={formatAmount(property?.propertyDetails.squareFt)}
+                      value={property?.squareFt?.toString() || '0'}
                     />{' '}
                     sqft
                   </p>
@@ -115,7 +146,7 @@ export default function Page() {
                 <LoadingText
                   isLoading={isLoading}
                   className='w-full h-[80px]'
-                  value={property?.propertyDetails.description}
+                  value={property?.description}
                 />
               </p>
             </div>
@@ -127,7 +158,7 @@ export default function Page() {
                 <LoadingText
                   isLoading={isLoading}
                   className='w-10'
-                  value={property?.propertyDetails.symbol}
+                  value={property?.symbol}
                 />
               </p>
             </div>
@@ -139,7 +170,7 @@ export default function Page() {
               </p>
               <Link
                 className='underline w-fit'
-                href={`/deed/${property?._id}`}
+                href={`/deed/${property?.id}`}
                 target='_blank'
               >
                 View Title Deed
@@ -185,11 +216,11 @@ export default function Page() {
           <div className='flex flex-col gap-2 w-full sm:w-2/5 lg:w-1/4'>
             <p className='text-3xl '>$1</p>
             <div className=' text-sm'>
-              {formatAmount(property?.propertyDetails.unitsLeft)} Units left.{' '}
+              {formatAmount(property?.unitsAvailable)} Units left.{' '}
               <LoadingText
                 isLoading={isLoading}
                 className='w-10'
-                value={property?.propertyDetails.owners.length}
+                value={(property?.totalUnits ? Number(property.totalUnits) : 0).toString()}
               />{' '}
               owners
             </div>

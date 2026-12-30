@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import withAuth from 'next-auth/middleware';
 
-export default withAuth(
+const middleware = withAuth(
   async function middleware(req) {
     // console.log(req.nextauth.token);
 
@@ -37,6 +37,8 @@ export default withAuth(
     },
   }
 );
+
+export { middleware };
 
 export const config = {
   matcher: [

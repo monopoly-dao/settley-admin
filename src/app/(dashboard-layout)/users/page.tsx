@@ -1,6 +1,5 @@
 'use client';
 
-import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import Button from '@/components/buttons/Button';
@@ -18,10 +17,6 @@ export default function Page() {
     pageIndex: 0,
     pageSize: 20,
   });
-  const searchParams = useSearchParams();
-  const search = searchParams.get('search');
-  const sortDirection = searchParams.get('sortDirection');
-  const sortBy = searchParams.get('sortBy');
 
   const {
     data: res,
@@ -32,9 +27,6 @@ export default function Page() {
   } = useGetUsersQuery({
     limit: pagination.pageSize,
     page: pagination.pageIndex + 1,
-    ...(search && { search }),
-    ...(sortDirection && { sortDirection }),
-    ...(sortBy && { sortBy }),
   });
 
   return (
@@ -81,8 +73,8 @@ export default function Page() {
               paramKey='sortBy'
               label='Sort By'
               options={[
-                { label: 'Properties Owned', value: 'propertiesOwned' },
-                { label: 'Amount Invested', value: 'amountInvested' },
+                { label: 'Name', value: 'name' },
+                { label: 'Email', value: 'email' },
               ]}
               defaultLabel='Sort By'
             />
@@ -94,13 +86,12 @@ export default function Page() {
           columns={usersColumns}
           pagination={pagination}
           setPagination={setPagination}
-          pageCount={res?.meta.totalPages || 1}
-          totalItems={1}
+          pageCount={res?.meta?.totalPages || 1}
+          totalItems={res?.meta?.count || 0}
           isLoading={isLoading}
           isError={isError}
           isFetching={isFetching}
           refetch={refetch}
-          // errorMessage={AppError.getServerErrorMessage(error)}
         />
       </div>
     </section>

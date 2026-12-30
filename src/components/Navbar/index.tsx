@@ -79,11 +79,11 @@ const Navbar = () => {
   // const userFirebaseId = session.data?.userFirebaseId ?? '';
 
   const { data: userResponse, isLoading } = useGetUserDetailsQuery();
-  const userDetails = userResponse?.data.userDetails;
+  const userDetails = userResponse?.data;
   const isProfileComplete =
     userDetails?.username &&
-    userResponse?.data.firstName &&
-    userResponse.data.lastName;
+    userDetails?.firstName &&
+    userDetails?.lastName;
 
   return (
     <>
