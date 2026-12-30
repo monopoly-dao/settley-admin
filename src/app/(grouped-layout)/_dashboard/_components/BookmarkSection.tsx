@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { useSession } from 'next-auth/react';
 
 import ListingCardLoader from '@/components/ListingCardLoader';
 
@@ -10,17 +9,10 @@ import { useGetWishlistQuery } from '@/api/properties';
 import ListingCard from '../../listings/_components/ListingCard';
 
 export default function BookmarkSection() {
-  const session = useSession();
+  const { data: wishlistResponse, isLoading } = useGetWishlistQuery();
 
-  const userFirebaseId = session.data?.userFirebaseId ?? '';
-  const { data, isLoading } = useGetWishlistQuery(userFirebaseId);
-
-  const { data: wishlistResponse } = useGetWishlistQuery(userFirebaseId ?? '');
-
-  const wishlist = wishlistResponse?.data?.wishlist;
-  const wishlistPropertyIds = wishlist?.map((item) => item._id);
-
-  const wishlistProperties = data?.data.wishlist;
+  const wishlistItems = wishlistResponse?.data;
+  const wishlistPropertyIds = wishlistItems?.map((item) => item.property.id);
 
   return (
     <div>
@@ -35,13 +27,13 @@ export default function BookmarkSection() {
         </Link>
       </div>
 
-      {wishlistProperties?.length === 0 && 'You have no bookmarked properties'}
+      {wishlistItems?.length === 0 && 'You have no bookmarked properties'}
       <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6'>
         <ListingCardLoader cardNumber={3} isLoading={isLoading} />
-        {wishlistProperties?.map((property) => (
+        {wishlistItems?.map((item) => (
           <ListingCard
-            key={property._id}
-            property={property}
+            key={item.id}
+            property={item.property}
             wishlist={wishlistPropertyIds}
           />
         ))}

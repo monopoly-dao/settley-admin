@@ -1,0 +1,113 @@
+export enum CreateSubmissionIds {
+  Type = 'type',
+  PropertyType = 'propertyType',
+  AskingPrice = 'askingPrice',
+  TargetFundingAmount = 'targetFundingAmount',
+  TargetEquityPercent = 'targetEquityPercent',
+  MinInvestment = 'minInvestment',
+  MaxInvestment = 'maxInvestment',
+  CurrentValue = 'currentValue',
+  MortgageBalance = 'mortgageBalance',
+  OwnershipPercent = 'ownershipPercent',
+  YearBuilt = 'yearBuilt',
+  Condition = 'condition',
+  HasTenants = 'hasTenants',
+  TenantLeaseEnd = 'tenantLeaseEnd',
+  LeaseStatus = 'leaseStatus',
+  Occupants = 'occupants',
+  IsOwnerOccupied = 'isOwnerOccupied',
+  DevelopmentStatus = 'developmentStatus',
+  ReasonForSelling = 'reasonForSelling',
+  Timeline = 'timeline',
+  ExpectedCompletion = 'expectedCompletion',
+  Name = 'name',
+  Description = 'description',
+  Beds = 'beds',
+  Baths = 'baths',
+  SquareFt = 'squareFt',
+  Lat = 'lat',
+  Lon = 'lon',
+  DeedUrl = 'deedUrl',
+  PhotoUrls = 'photoUrls',
+  StreetAddress = 'streetAddress',
+  City = 'city',
+  StateOrProvince = 'stateOrProvince',
+  Country = 'country',
+  Postcode = 'postcode',
+}
+
+export const createSubmissionInitialValues = {
+  [CreateSubmissionIds.Type]: '',
+  [CreateSubmissionIds.PropertyType]: '',
+  [CreateSubmissionIds.AskingPrice]: undefined,
+  [CreateSubmissionIds.TargetFundingAmount]: undefined,
+  [CreateSubmissionIds.TargetEquityPercent]: undefined,
+  [CreateSubmissionIds.MinInvestment]: undefined,
+  [CreateSubmissionIds.MaxInvestment]: undefined,
+  [CreateSubmissionIds.CurrentValue]: undefined,
+  [CreateSubmissionIds.MortgageBalance]: undefined,
+  [CreateSubmissionIds.OwnershipPercent]: 100,
+  [CreateSubmissionIds.YearBuilt]: undefined,
+  [CreateSubmissionIds.Condition]: '',
+  [CreateSubmissionIds.HasTenants]: 'false',
+  [CreateSubmissionIds.TenantLeaseEnd]: '',
+  [CreateSubmissionIds.LeaseStatus]: '',
+  [CreateSubmissionIds.Occupants]: undefined,
+  [CreateSubmissionIds.IsOwnerOccupied]: 'false',
+  [CreateSubmissionIds.DevelopmentStatus]: '',
+  [CreateSubmissionIds.ReasonForSelling]: '',
+  [CreateSubmissionIds.Timeline]: '',
+  [CreateSubmissionIds.ExpectedCompletion]: '',
+  [CreateSubmissionIds.Name]: '',
+  [CreateSubmissionIds.Description]: '',
+  [CreateSubmissionIds.Beds]: undefined,
+  [CreateSubmissionIds.Baths]: undefined,
+  [CreateSubmissionIds.SquareFt]: undefined,
+  [CreateSubmissionIds.Lat]: undefined,
+  [CreateSubmissionIds.Lon]: undefined,
+  [CreateSubmissionIds.DeedUrl]: '',
+  [CreateSubmissionIds.PhotoUrls]: [],
+  [CreateSubmissionIds.StreetAddress]: '',
+  [CreateSubmissionIds.City]: '',
+  [CreateSubmissionIds.StateOrProvince]: '',
+  [CreateSubmissionIds.Country]: '',
+  [CreateSubmissionIds.Postcode]: '',
+};
+
+// Select options — mirrors Prisma enums in schema.prisma
+export const SUBMISSION_TYPE_OPTIONS = [
+  { value: 'EQUITY_SALE', label: 'Equity Sale' },
+  { value: 'FULL_SALE', label: 'Full Sale' },
+  { value: 'DEVELOPMENT', label: 'Development' },
+  { value: 'DEBT_VAULT', label: 'Debt Vault' },
+];
+
+export const PROPERTY_TYPE_OPTIONS = [
+  { value: 'SINGLE_FAMILY', label: 'Single Family' },
+  { value: 'MULTI_FAMILY', label: 'Multi Family' },
+  { value: 'APARTMENT', label: 'Apartment' },
+  { value: 'CONDOMINIUM', label: 'Condominium' },
+  { value: 'TOWNHOUSE', label: 'Townhouse' },
+  { value: 'MIXED_USE', label: 'Mixed Use' },
+  { value: 'COMMERCIAL_RESIDENTIAL', label: 'Commercial Residential' },
+];
+
+export const PROPERTY_CONDITION_OPTIONS = [
+  { value: 'EXCELLENT', label: 'Excellent' },
+  { value: 'GOOD', label: 'Good' },
+  { value: 'FAIR', label: 'Fair' },
+  { value: 'NEEDS_RENOVATION', label: 'Needs Renovation' },
+];
+
+export const LEASE_STATUS_OPTIONS = [
+  { value: 'LEASED_LONG_TERM', label: 'Leased Long Term' },
+  { value: 'LEASED_SHORT_TERM', label: 'Leased Short Term' },
+  { value: 'VACANT', label: 'Vacant' },
+];
+
+export const DEVELOPMENT_STATUS_OPTIONS = [
+  { value: 'PLANNING', label: 'Planning' },
+  { value: 'PRE_CONSTRUCTION', label: 'Pre Construction' },
+  { value: 'UNDER_CONSTRUCTION', label: 'Under Construction' },
+  { value: 'COMPLETED', label: 'Completed' },
+];

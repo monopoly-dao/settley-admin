@@ -43,6 +43,16 @@ export function removeNonDigit(amount: string) {
   return validAmount;
 }
 
+export function getFirstPhotoUrl(
+  photos?: { url: string }[] | null
+): string {
+  return photos?.[0]?.url ?? '/placeholder.svg';
+}
+
+export function getPhotoUrls(photos?: { url: string }[] | null): string[] {
+  return (photos ?? []).map((p) => p.url);
+}
+
 export function formatISODatetoString(date = '2023-12-05T00:36:06.278Z') {
   const parsedDate = new Date(date).toDateString();
   const [, month, day, year] = parsedDate.split(' ');

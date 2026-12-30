@@ -5,32 +5,37 @@ import { IoIosArrowRoundForward } from 'react-icons/io';
 
 import { UserResponse } from '@/api/users/users-type.server';
 
-export const holdingsColumns: ColumnDef<UserResponse['holdings'][number]>[] = [
+type Holding = NonNullable<UserResponse['holdings']>[number];
+
+export const holdingsColumns: ColumnDef<Holding>[] = [
   {
     header: 'Name',
-    accessorKey: 'property.propertyDetails.name',
+    accessorKey: 'property.name',
     enableSorting: true,
     sortingFn: 'alphanumeric',
   },
 
   {
     header: 'Ticker',
-    accessorKey: 'property.propertyDetails.symbol',
+    accessorKey: 'property.symbol',
   },
 
   {
     header: 'Contract Address',
     cell: (info) => info.getValue(),
-    accessorFn: (row) => (
-      <Link
-        href={`https://basescan.org/address/${row.property.contractAddress}`}
-        target='_blank'
-        className='underline'
-      >
-        {row.property.contractAddress.slice(0, 6)}...
-        {row.property.contractAddress.slice(-3)}
-      </Link>
-    ),
+    accessorFn: (row) =>
+      row.property.contractAddress ? (
+        <Link
+          href={`https://basescan.org/address/${row.property.contractAddress}`}
+          target='_blank'
+          className='underline'
+        >
+          {row.property.contractAddress.slice(0, 6)}...
+          {row.property.contractAddress.slice(-3)}
+        </Link>
+      ) : (
+        <span className='text-gray-400'>Pending</span>
+      ),
   },
 
   {
@@ -43,7 +48,7 @@ export const holdingsColumns: ColumnDef<UserResponse['holdings'][number]>[] = [
     cell: (info) => info.getValue(),
     accessorFn: (row) => (
       <Link
-        href={`/properties/${row.property._id}`}
+        href={`/properties/${row.property.id}`}
         className='text-[#231F20CC] p-0 !text-[14px] cursor-pointer flex items-center gap-2'
       >
         View
@@ -53,82 +58,26 @@ export const holdingsColumns: ColumnDef<UserResponse['holdings'][number]>[] = [
   },
 ];
 
-export const listingsColumns: ColumnDef<UserResponse['listings'][number]>[] = [
-  {
-    header: 'Name',
-    accessorKey: 'property.propertyDetails.name',
-    enableSorting: true,
-    sortingFn: 'alphanumeric',
-  },
-
-  {
-    header: 'Ticker',
-    accessorKey: 'property.propertyDetails.symbol',
-  },
-
-  {
-    header: 'Contract Address',
-    cell: (info) => info.getValue(),
-    accessorFn: (row) => (
-      <Link
-        href={`https://basescan.org/address/${row.property.contractAddress}`}
-        target='_blank'
-        className='underline'
-      >
-        {row.property.contractAddress.slice(0, 6)}...
-        {row.property.contractAddress.slice(-3)}
-      </Link>
-    ),
-  },
-
-  {
-    header: 'No of Units Listed',
-    accessorKey: 'units',
-  },
-
-  {
-    header: 'Price per unit Listed',
-    cell: (info) => info.getValue(),
-    accessorFn: (row) => <span>${row.pricePerUnit}</span>,
-  },
-
-  {
-    header: 'Actions',
-    cell: (info) => info.getValue(),
-    accessorFn: (row) => (
-      <Link
-        href={`/properties/${row.property._id}`}
-        className='text-[#231F20CC] p-0 !text-[14px] cursor-pointer flex items-center gap-2'
-      >
-        View
-        <IoIosArrowRoundForward />
-      </Link>
-    ),
-  },
-];
-
-export const transactionsColumns: ColumnDef<
-  UserResponse['transactions'][number]
->[] = [
+export const transactionsColumns: ColumnDef<any>[] = [
   {
     header: 'Transaction ID',
-    accessorKey: '_id',
+    accessorKey: 'id',
   },
 
   {
     header: 'Property Name',
-    accessorKey: 'property.propertyDetails.name',
+    accessorKey: 'property.name',
   },
 
   {
     header: 'Ticker',
-    accessorKey: 'property.propertyDetails.symbol',
+    accessorKey: 'property.symbol',
   },
 
   {
     header: 'Amount',
     cell: (info) => info.getValue(),
-    accessorFn: (row) => <p>${row.amount.$numberDecimal}</p>,
+    accessorFn: (row) => <p>${row.amount}</p>,
   },
 
   {
@@ -150,7 +99,7 @@ export const transactionsColumns: ColumnDef<
     header: 'Date',
     cell: (info) => info.getValue(),
     accessorFn: (row) => (
-      <p>{moment(row.created_at).format('DD MMM, YYYY - HH:MM A')}</p>
+      <p>{moment(row.created_at || row.createdAt).format('DD MMM, YYYY - HH:MM A')}</p>
     ),
   },
 
@@ -159,7 +108,7 @@ export const transactionsColumns: ColumnDef<
     cell: (info) => info.getValue(),
     accessorFn: (row) => (
       <Link
-        href={`/properties/${row.property._id}`}
+        href={`/properties/${row.property.id}`}
         className='text-[#231F20CC] p-0 !text-[14px] cursor-pointer flex items-center gap-2'
       >
         View

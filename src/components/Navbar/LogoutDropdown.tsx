@@ -25,7 +25,7 @@ export default function LogoutDropdown({ isMobileScreen }: Props) {
   const userFirebaseId = session.data?.userFirebaseId ?? '';
 
   const { data: userResponse, isLoading } = useGetUserDetailsQuery();
-  const userDetails = userResponse?.data.userDetails;
+  const userDetails = userResponse?.data;
 
   const ArrowIcon = isOpen ? IoIosArrowUp : IoIosArrowDown;
 

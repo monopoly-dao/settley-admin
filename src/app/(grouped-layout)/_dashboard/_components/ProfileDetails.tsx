@@ -63,7 +63,7 @@ export default function ProfileDetails({ setProfileToEdit }: Props) {
         <p className='text-lg text-dark-grey font-inter'>
           <LoadingText
             isLoading={isLoading}
-            value={userDetails?.userDetails.username}
+            value={userDetails?.username}
           />
         </p>
       </div>
@@ -81,7 +81,7 @@ export default function ProfileDetails({ setProfileToEdit }: Props) {
         <p className='text-lg text-dark-grey font-inter'>
           <LoadingText
             isLoading={isLoading}
-            value={userDetails?.userDetails.phone}
+            value={userDetails?.phone}
           />
         </p>
       </div>

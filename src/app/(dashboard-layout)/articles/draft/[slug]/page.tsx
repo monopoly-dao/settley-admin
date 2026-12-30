@@ -39,7 +39,7 @@ export default function Page({ params }: { params: { slug: string } }) {
     [articleData]
   );
   const initialPublished = useMemo(
-    () => articleData?.data?.status === 'published',
+    () => articleData?.data?.status === 'PUBLISHED',
     [articleData]
   );
   const initialCoverImage = useMemo(

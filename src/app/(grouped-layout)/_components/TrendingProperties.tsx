@@ -6,6 +6,7 @@ import ListingCardLoader from '@/components/ListingCardLoader';
 
 import { useGetPropertiesQuery } from '@/api/properties';
 
+import { getFirstPhotoUrl } from '@/utils/utils';
 import TrendingPropertyCard from './TrendingPropertyCard';
 
 export default function TrendingProperties() {
@@ -33,10 +34,10 @@ export default function TrendingProperties() {
         <ListingCardLoader isLoading={isLoading} cardNumber={3} />
         {properties?.map((property) => (
           <TrendingPropertyCard
-            key={property._id}
-            image={property.propertyDetails.photos[0].url}
-            caption={property.propertyDetails.name}
-            propertyId={property._id}
+            key={property.id}
+            image={getFirstPhotoUrl(property.photos)}
+            caption={property.name}
+            propertyId={property.id}
           />
         ))}
       </div>

@@ -35,7 +35,7 @@ export default function Page() {
         />
         {properties?.map((property) => (
           <InvestmentPropertyCard
-            key={property._id}
+            key={property.id}
             property={property}
             width='variable'
             link

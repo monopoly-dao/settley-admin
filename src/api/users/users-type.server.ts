@@ -1,45 +1,30 @@
-import { Property } from '../properties/propertiesApiTypes';
-
 export type UserResponse = {
-  _id: string;
-  userFirebaseId: string;
+  id: string;
+  firebaseId: string;
+  email: string;
   firstName: string;
   lastName: string;
-  userDetails: {
-    _id: string;
-    phone: string;
-    twitter: string;
-    username: string;
-    status: string;
-    walletAddress: string;
-  };
-  role: string;
+  role: 'USER' | 'ADMIN';
+  phone: string | null;
+  username: string | null;
+  profileImage: string | null;
+  walletAddress: string | null;
+  walletStatus: 'PENDING_SIGNER' | 'ASSIGNED' | 'DEPLOYED' | 'FAILED';
+  smartAccountId: string | null;
+  signerAddress: string | null;
+  status: 'INCOMPLETE' | 'COMPLETE' | 'VERIFIED' | 'SUSPENDED';
   holdings: {
-    property: Property;
+    property: {
+      id: string;
+      name: string;
+      symbol: string;
+      contractAddress: string | null;
+    };
     units: string;
-    _id: string;
+    id: string;
   }[];
-  listings: {
-    property: Property;
-    pricePerUnit: string;
-    units: string;
-    _id: string;
-  }[];
-  boughtListings: {
-    property: Property;
-    pricePerUnit: string;
-    units: string;
-    _id: string;
-  }[];
-  transactions: {
-    amount: { $numberDecimal: string };
-    created_at: string;
-    property: Property;
-    txHash: string;
-    type: 'bought';
-    userFirebaseId: string;
-    _id: string;
-  }[];
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type DashboardStatsResponse = {

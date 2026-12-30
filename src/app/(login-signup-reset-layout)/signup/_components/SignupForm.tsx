@@ -14,7 +14,7 @@ import GoogleButton from '@/components/GoogleButton';
 import { Input } from '@/components/input';
 import PasswordChecklist from '@/components/PasswordChecklist';
 
-import { AUTH_BASE_URL } from '@/api';
+import { BASE_URL } from '@/api';
 import { AuthEndpoints } from '@/api/auth/authApiConstants';
 import { handleErrors } from '@/utils/error';
 import { testPassword } from '@/utils/utils';
@@ -44,7 +44,7 @@ export default function SignupForm({ setIsFormSubmitted, setEmail }: Props) {
     onSubmit: async (values) => {
       setIsLoading(true);
       try {
-        await axios.post(`${AUTH_BASE_URL}${AuthEndpoints.Signup}`, {
+        await axios.post(`${BASE_URL}${AuthEndpoints.Signup}`, {
           email: values.email,
           password: values.password,
         });

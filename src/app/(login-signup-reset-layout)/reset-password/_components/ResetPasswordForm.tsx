@@ -12,7 +12,7 @@ import styles from '../../../../styles/Signup.module.css';
 import Button from '@/components/buttons/Button';
 import { Input } from '@/components/input';
 
-import { AUTH_BASE_URL } from '@/api';
+import { BASE_URL } from '@/api';
 import { AuthEndpoints } from '@/api/auth/authApiConstants';
 import { handleErrors } from '@/utils/error';
 import { multiStepVariants } from '@/utils/variants';
@@ -45,7 +45,7 @@ export default function ResetPasswordForm({ setIsFormSubmitted }: Props) {
 
       try {
         await axios.post(
-          `${AUTH_BASE_URL}${AuthEndpoints.ResetPassword.replace(
+          `${BASE_URL}${AuthEndpoints.ResetPassword.replace(
             ':email',
             values.email
           )}`

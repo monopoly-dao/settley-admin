@@ -1,6 +1,5 @@
 'use client';
 
-import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { InputSearch } from '@/components/input';
@@ -15,8 +14,6 @@ export default function Page() {
     pageIndex: 0,
     pageSize: 15,
   });
-  const searchParams = useSearchParams();
-  const search = searchParams.get('search');
 
   const {
     data: res,
@@ -27,7 +24,6 @@ export default function Page() {
   } = useGetPropertiesQuery({
     limit: pagination.pageSize,
     page: pagination.pageIndex + 1,
-    ...(search && { search }),
   });
 
   return (
@@ -56,13 +52,12 @@ export default function Page() {
           columns={propertiesColumns}
           pagination={pagination}
           setPagination={setPagination}
-          pageCount={res?.meta.totalPages || 1}
-          totalItems={1}
+          pageCount={res?.meta?.totalPages || 1}
+          totalItems={res?.meta?.count || 0}
           isLoading={isLoading}
           isError={isError}
           isFetching={isFetching}
           refetch={refetch}
-          // errorMessage={AppError.getServerErrorMessage(error)}
         />
       </div>
     </section>

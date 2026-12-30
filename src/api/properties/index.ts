@@ -1,11 +1,22 @@
 import { PropertiesEndpoints } from './propertiesApiConstants';
-import { Property, Wishlist } from './propertiesApiTypes';
+import {
+  Property,
+  PropertyOrg,
+  PropertyPhoto,
+  PropertySubmission,
+  WishlistItem,
+} from './propertiesApiTypes';
 import { globalApi } from '..';
 import {
   INetworkSuccessResponse,
   PaginatedSuccessResponse,
 } from '../../@types/appTypes';
-import { GET_METHOD, POST_METHOD } from '../../constants/appConstants';
+import {
+  DELETE_METHOD,
+  GET_METHOD,
+  POST_METHOD,
+  PUT_METHOD,
+} from '../../constants/appConstants';
 
 const propertiesApi = globalApi.injectEndpoints({
   overrideExisting: true,
@@ -30,57 +41,107 @@ const propertiesApi = globalApi.injectEndpoints({
       providesTags: (_r, _e, arg) => [{ type: 'Properties', id: arg }],
     }),
 
-    getWishlist: build.query<INetworkSuccessResponse<Wishlist>, string>({
-      query: (payload) => ({
-        url: PropertiesEndpoints.Get_Wishlist.replace(
-          ':userFirebaseId',
-          payload
-        ),
+    getWishlist: build.query<INetworkSuccessResponse<WishlistItem[]>, void>({
+      query: () => ({
+        url: PropertiesEndpoints.Get_Wishlist,
         method: GET_METHOD,
       }),
       providesTags: ['Wishlist'],
     }),
 
     addToWishlist: build.mutation<
-      INetworkSuccessResponse<Wishlist>,
-      { propertyId: string; userFirebaseId: string }
+      INetworkSuccessResponse<WishlistItem>,
+      string
     >({
-      query: (payload) => ({
+      query: (propertyId) => ({
         url: PropertiesEndpoints.Add_Property_To_Wishlist.replace(
           ':propertyId',
-          payload.propertyId
+          propertyId
         ),
         method: POST_METHOD,
-        data: {
-          userFirebaseId: payload.userFirebaseId,
-        },
       }),
       invalidatesTags: ['Wishlist'],
     }),
 
     removeFromWishlist: build.mutation<
-      INetworkSuccessResponse<Wishlist>,
-      { propertyId: string; userFirebaseId: string }
+      INetworkSuccessResponse<WishlistItem>,
+      string
     >({
-      query: (payload) => ({
+      query: (propertyId) => ({
         url: PropertiesEndpoints.Remove_Property_From_Wishlist.replace(
           ':propertyId',
-          payload.propertyId
+          propertyId
         ),
-        method: POST_METHOD,
-        data: {
-          userFirebaseId: payload.userFirebaseId,
-        },
+        method: DELETE_METHOD,
       }),
       invalidatesTags: ['Wishlist'],
+    }),
+
+    // ─── Admin mutations ───────────────────────────────────────────────
+
+    reviewProperty: build.mutation<
+      INetworkSuccessResponse<Property>,
+      {
+        propertyId: string;
+        status: 'approved' | 'rejected';
+        notes?: string;
+      }
+    >({
+      query: ({ propertyId, status, notes }) => ({
+        url: PropertiesEndpoints.Review_Property.replace(
+          ':propertyId',
+          propertyId
+        ),
+        method: PUT_METHOD,
+        data: { status, notes },
+      }),
+      invalidatesTags: ['Properties'],
+    }),
+
+    addPhotos: build.mutation<
+      INetworkSuccessResponse<{ propertyId: string; photos: PropertyPhoto[] }>,
+      { propertyId: string; photoUrls: string[] }
+    >({
+      query: ({ propertyId, photoUrls }) => ({
+        url: `/admin/properties/${propertyId}/photos`,
+        method: POST_METHOD,
+        data: { photoUrls },
+      }),
+      invalidatesTags: (_r, _e, arg) => [
+        { type: 'Properties', id: arg.propertyId },
+      ],
+    }),
+
+    deletePhoto: build.mutation<
+      INetworkSuccessResponse<{ photoId: string; deleted: boolean }>,
+      { propertyId: string; photoId: string }
+    >({
+      query: ({ propertyId, photoId }) => ({
+        url: `/admin/properties/${propertyId}/photos/${photoId}`,
+        method: DELETE_METHOD,
+      }),
+      invalidatesTags: (_r, _e, arg) => [
+        { type: 'Properties', id: arg.propertyId },
+      ],
     }),
   }),
 });
 
 export const {
   useGetPropertiesQuery,
-  useAddToWishlistMutation,
-  useRemoveFromWishlistMutation,
   useGetPropertyQuery,
   useGetWishlistQuery,
+  useAddToWishlistMutation,
+  useRemoveFromWishlistMutation,
+  useReviewPropertyMutation,
+  useAddPhotosMutation,
+  useDeletePhotoMutation,
 } = propertiesApi;
+
+export type {
+  Property,
+  PropertyOrg,
+  PropertyPhoto,
+  PropertySubmission,
+  WishlistItem,
+};
