@@ -1,5 +1,5 @@
 import { VaultsEndpoints } from './vaults-constants';
-import { VaultResponse, LoanResponse } from './vaults-types';
+import { CreateVaultDto, LoanResponse,VaultResponse } from './vaults-types';
 import { globalApi } from '..';
 import { INetworkSuccessResponse } from '../../@types/appTypes';
 import { GET_METHOD, POST_METHOD } from '../../constants/appConstants';
@@ -7,6 +7,18 @@ import { GET_METHOD, POST_METHOD } from '../../constants/appConstants';
 const vaultsApi = globalApi.injectEndpoints({
   overrideExisting: true,
   endpoints: (build) => ({
+    createVault: build.mutation<
+      INetworkSuccessResponse<{ id: string }>,
+      CreateVaultDto
+    >({
+      query: (dto) => ({
+        url: VaultsEndpoints.Create_Vault,
+        method: POST_METHOD,
+        data: dto,
+      }),
+      invalidatesTags: ['Vaults', 'Bullion'],
+    }),
+
     getVault: build.query<
       INetworkSuccessResponse<VaultResponse>,
       { propertyId: string }
@@ -31,6 +43,10 @@ const vaultsApi = globalApi.injectEndpoints({
   }),
 });
 
-export const { useGetVaultQuery, useGetLoanAmountDueQuery } = vaultsApi;
+export const {
+  useCreateVaultMutation,
+  useGetVaultQuery,
+  useGetLoanAmountDueQuery,
+} = vaultsApi;
 
-export type { VaultResponse, LoanResponse };
+export type { CreateVaultDto, LoanResponse,VaultResponse };

@@ -1,3 +1,10 @@
+export type CreateVaultDto = {
+  propertyId: string;
+  collateralToken: string;
+  stablecoinToken: string;
+  maxLtvRatio?: number;
+};
+
 export type VaultResponse = {
   id: string;
   propertyId: string;

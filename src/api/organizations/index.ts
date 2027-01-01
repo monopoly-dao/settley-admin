@@ -1,25 +1,44 @@
 import { OrganizationsEndpoints } from './organizations-constants';
-import { OrganizationResponse } from './organizations-types';
+import {
+  CreateOrganizationDto,
+  OrganizationResponse,
+} from './organizations-types';
 import { globalApi } from '..';
 import {
   INetworkSuccessResponse,
   PaginatedSuccessResponse,
 } from '../../@types/appTypes';
-import { GET_METHOD, PUT_METHOD } from '../../constants/appConstants';
+import {
+  GET_METHOD,
+  POST_METHOD,
+  PUT_METHOD,
+} from '../../constants/appConstants';
 
 const organizationsApi = globalApi.injectEndpoints({
   overrideExisting: true,
   endpoints: (build) => ({
     getOrganizations: build.query<
       PaginatedSuccessResponse<OrganizationResponse[]>,
-      { page?: number; limit?: number }
+      { page?: number; limit?: number } | void
     >({
       query: (payload) => ({
         url: OrganizationsEndpoints.Get_Organizations,
         method: GET_METHOD,
-        params: payload,
+        params: payload ?? undefined,
       }),
       providesTags: ['Organizations'],
+    }),
+
+    createOrganization: build.mutation<
+      INetworkSuccessResponse<OrganizationResponse>,
+      CreateOrganizationDto
+    >({
+      query: (dto) => ({
+        url: OrganizationsEndpoints.Create_Organization,
+        method: POST_METHOD,
+        data: dto,
+      }),
+      invalidatesTags: ['Organizations', 'Bullion'],
     }),
 
     verifyOrganization: build.mutation<
@@ -33,12 +52,31 @@ const organizationsApi = globalApi.injectEndpoints({
         ),
         method: PUT_METHOD,
       }),
-      invalidatesTags: ['Organizations'],
+      invalidatesTags: ['Organizations', 'Bullion'],
+    }),
+
+    setOrganizationWallet: build.mutation<
+      INetworkSuccessResponse<OrganizationResponse>,
+      { orgId: string; walletAddress: string }
+    >({
+      query: ({ orgId, walletAddress }) => ({
+        url: OrganizationsEndpoints.Set_Organization_Wallet.replace(
+          ':orgId',
+          orgId,
+        ),
+        method: PUT_METHOD,
+        data: { walletAddress },
+      }),
+      invalidatesTags: ['Organizations', 'Bullion'],
     }),
   }),
 });
 
-export const { useGetOrganizationsQuery, useVerifyOrganizationMutation } =
-  organizationsApi;
+export const {
+  useGetOrganizationsQuery,
+  useCreateOrganizationMutation,
+  useVerifyOrganizationMutation,
+  useSetOrganizationWalletMutation,
+} = organizationsApi;
 
-export type { OrganizationResponse };
+export type { CreateOrganizationDto, OrganizationResponse };

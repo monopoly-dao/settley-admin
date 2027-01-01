@@ -125,6 +125,8 @@ export const globalApi = createApi({
     'Vaults',
     'Marketplace',
     'SellOrders',
+    'Bullion',
+    'SpotPrices',
   ],
 });
 

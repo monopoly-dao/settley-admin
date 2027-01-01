@@ -44,18 +44,31 @@ export const usersColumns: ColumnDef<UserResponse>[] = [
   },
 
   {
-    header: 'Wallet Address',
+    header: 'Active Wallet',
     cell: (info) => {
       const row = info.row.original;
-      const address = row.walletAddress;
+      const isExternal =
+        row.activeWalletMode === 'EXTERNAL' && Boolean(row.externalWalletAddress);
+      const address = isExternal
+        ? row.externalWalletAddress
+        : row.walletAddress ?? row.externalWalletAddress;
       return address ? (
         <div
-          className='flex items-center cursor-pointer gap-5'
+          className='flex items-center cursor-pointer gap-2'
           onClick={() => copyAddress(address)}
         >
-          <p>
-            {address.slice(0, 8)}...{address.slice(-3)}
+          <p className='font-mono text-xs'>
+            {address.slice(0, 6)}...{address.slice(-4)}
           </p>
+          <span
+            className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
+              isExternal
+                ? 'bg-blue-100 text-blue-800'
+                : 'bg-gray-100 text-gray-700'
+            }`}
+          >
+            {isExternal ? 'BYOW' : 'Turnkey'}
+          </span>
           <IoCopyOutline />
         </div>
       ) : (

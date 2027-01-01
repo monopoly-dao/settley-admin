@@ -9,6 +9,9 @@ export type UserResponse = {
   username: string | null;
   profileImage: string | null;
   walletAddress: string | null;
+  externalWalletAddress?: string | null;
+  activeWalletMode?: 'TURNKEY' | 'EXTERNAL';
+  turnkeySubOrgId?: string | null;
   walletStatus: 'PENDING_SIGNER' | 'ASSIGNED' | 'DEPLOYED' | 'FAILED';
   smartAccountId: string | null;
   signerAddress: string | null;
