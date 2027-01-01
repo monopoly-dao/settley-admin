@@ -62,6 +62,14 @@ export default function Page() {
   });
 
   const user = res?.data;
+  const activeWalletMode =
+    user?.activeWalletMode === 'EXTERNAL' && user?.externalWalletAddress
+      ? 'EXTERNAL'
+      : 'TURNKEY';
+  const activeWalletAddress =
+    activeWalletMode === 'EXTERNAL'
+      ? user?.externalWalletAddress || null
+      : user?.walletAddress || user?.externalWalletAddress || null;
 
   const truncateAddress = (address: string) => {
     return `${address.slice(0, 6)}...${address.slice(-4)}`;
@@ -75,9 +83,10 @@ export default function Page() {
   const holdings = user?.holdings || [];
   const transactions: any[] = [];
 
-  async function copyAddress() {
+  async function copyAddress(address?: string | null) {
+    if (!address) return;
     try {
-      await navigator.clipboard.writeText(user?.walletAddress || '');
+      await navigator.clipboard.writeText(address);
       toast.success('Address successfully copied!');
     } catch (e) {
       handleErrors(e);
@@ -85,10 +94,12 @@ export default function Page() {
   }
 
   async function handleMintUsdc() {
-    if (!user?.walletAddress) return;
+    if (!activeWalletAddress) return;
     try {
       await mintUsdc({ userId, amount: mintAmount }).unwrap();
-      toast.success(`Minted ${mintAmount} USDC to ${truncateAddress(user.walletAddress)}`);
+      toast.success(
+        `Minted ${mintAmount} USDC to ${truncateAddress(activeWalletAddress)}`,
+      );
       await refetch();
     } catch (e) {
       handleErrors(e);
@@ -96,10 +107,12 @@ export default function Page() {
   }
 
   async function handleGrantEligibility() {
-    if (!user?.walletAddress) return;
+    if (!activeWalletAddress) return;
     try {
       await grantEligibility({ userId }).unwrap();
-      toast.success(`Eligibility NFT granted to ${truncateAddress(user.walletAddress)}`);
+      toast.success(
+        `Eligibility NFT granted to ${truncateAddress(activeWalletAddress)}`,
+      );
       refetchEligibility();
     } catch (e) {
       handleErrors(e);
@@ -107,10 +120,12 @@ export default function Page() {
   }
 
   async function handleRevokeEligibility() {
-    if (!user?.walletAddress) return;
+    if (!activeWalletAddress) return;
     try {
       await revokeEligibility({ userId }).unwrap();
-      toast.success(`Eligibility NFT revoked from ${truncateAddress(user.walletAddress)}`);
+      toast.success(
+        `Eligibility NFT revoked from ${truncateAddress(activeWalletAddress)}`,
+      );
       refetchEligibility();
     } catch (e) {
       handleErrors(e);
@@ -200,33 +215,69 @@ export default function Page() {
 
               <div className='space-y-4'>
                 <div>
-                  <p className='text-sm text-gray-500 mb-1'>
-                    Wallet Address
-                  </p>
-                  <div className='flex items-center justify-between rounded-md bg-gray-200 font-mono border p-2'>
-                    {truncateAddress(user?.walletAddress || '')}
-                    <button onClick={copyAddress}>
-                      <Copy className='w-4 h-4' />
-                    </button>
+                  <div className='flex items-center justify-between mb-1'>
+                    <p className='text-sm text-gray-500'>
+                      Turnkey Embedded Wallet
+                    </p>
+                    {activeWalletMode === 'TURNKEY' && user?.walletAddress && (
+                      <span className='rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-medium text-green-800'>
+                        Active
+                      </span>
+                    )}
                   </div>
+                  {user?.walletAddress ? (
+                    <div className='flex items-center justify-between rounded-md bg-gray-100 font-mono text-xs border p-2'>
+                      {truncateAddress(user.walletAddress)}
+                      <button onClick={() => copyAddress(user.walletAddress)}>
+                        <Copy className='w-4 h-4' />
+                      </button>
+                    </div>
+                  ) : (
+                    <p className='text-xs text-gray-400'>Not provisioned</p>
+                  )}
                 </div>
 
                 <div>
-                  <p className='text-sm text-gray-500'>
-                    Smart Account ID
-                  </p>
-                  <p className='font-medium'>{user?.smartAccountId || 'N/A'}</p>
+                  <div className='flex items-center justify-between mb-1'>
+                    <p className='text-sm text-gray-500'>
+                      External Wallet (BYOW)
+                    </p>
+                    {activeWalletMode === 'EXTERNAL' &&
+                      user?.externalWalletAddress && (
+                        <span className='rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-medium text-blue-800'>
+                          Active
+                        </span>
+                      )}
+                  </div>
+                  {user?.externalWalletAddress ? (
+                    <div className='flex items-center justify-between rounded-md bg-gray-100 font-mono text-xs border p-2'>
+                      {truncateAddress(user.externalWalletAddress)}
+                      <button
+                        onClick={() => copyAddress(user.externalWalletAddress)}
+                      >
+                        <Copy className='w-4 h-4' />
+                      </button>
+                    </div>
+                  ) : (
+                    <p className='text-xs text-gray-400'>Not linked</p>
+                  )}
                 </div>
 
-                <div>
-                  <p className='text-sm text-gray-500'>
-                    Wallet Status
-                  </p>
-                  <p className='font-medium'>{user?.walletStatus}</p>
+                <div className='grid grid-cols-2 gap-3 text-xs'>
+                  <div>
+                    <p className='text-gray-500'>Turnkey Sub-Org</p>
+                    <p className='font-mono font-medium truncate'>
+                      {user?.turnkeySubOrgId || user?.smartAccountId || 'N/A'}
+                    </p>
+                  </div>
+                  <div>
+                    <p className='text-gray-500'>Wallet Status</p>
+                    <p className='font-medium'>{user?.walletStatus}</p>
+                  </div>
                 </div>
               </div>
 
-              {user?.walletAddress && (
+              {activeWalletAddress && (
                 <div className='pt-4 border-t'>
                   <label className='text-sm text-gray-500 mb-2 block'>
                     Mint Test USDC
@@ -258,11 +309,11 @@ export default function Page() {
                 </div>
               )}
 
-              {user?.walletAddress && (
+              {activeWalletAddress && (
                 <div className='pt-4 border-t'>
                   <div className='flex items-center justify-between'>
                     <label className='text-sm text-gray-500 mb-2 block'>
-                      Eligibility NFT
+                      Eligibility NFT ({activeWalletMode === 'EXTERNAL' ? 'BYOW' : 'Turnkey'})
                     </label>
                     {eligibilityLoading ? (
                       <span className='text-xs text-gray-400'>Loading…</span>
@@ -295,8 +346,8 @@ export default function Page() {
                     </Button>
                   </div>
                   <p className='text-xs text-gray-400 mt-1'>
-                    Eligibility NFT is required to buy and transfer property
-                    tokens. The NFT is soulbound and cannot be transferred.
+                    Eligibility NFT is required to buy and transfer tokenized
+                    assets. The NFT is soulbound and cannot be transferred.
                   </p>
                 </div>
               )}

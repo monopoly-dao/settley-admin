@@ -9,9 +9,17 @@ export type OrganizationResponse = {
   walletAddress: string | null;
   createdAt: string;
   updatedAt: string;
-  members: {
+  members?: {
     id: string;
     userId: string;
     role: string;
   }[];
+};
+
+export type CreateOrganizationDto = {
+  name: string;
+  type: 'LLC' | 'C_CORP' | 'LTD' | 'OTHER';
+  jurisdiction?: string;
+  walletAddress?: string;
+  verified?: boolean;
 };

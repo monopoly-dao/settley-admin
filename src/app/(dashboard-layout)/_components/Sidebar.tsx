@@ -1,6 +1,6 @@
 'use client';
 
-import { LucideIcon, Send } from 'lucide-react';
+import { Building2, Coins, LucideIcon, Send } from 'lucide-react';
 import { IconType } from 'react-icons';
 import { FaUserCircle } from 'react-icons/fa';
 import { IoWalletOutline } from 'react-icons/io5';
@@ -36,6 +36,20 @@ const sideBarLinks: SidebarLinksType[] = [
     icon: RiHome6Fill,
     title: 'Dashboard',
     href: '/dashboard',
+    available: true,
+  },
+  {
+    id: 10,
+    icon: Coins,
+    title: 'Bullion Issuance',
+    href: '/bullion',
+    available: true,
+  },
+  {
+    id: 11,
+    icon: Building2,
+    title: 'Organizations',
+    href: '/organizations',
     available: true,
   },
   {
